@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Create Event{% endblock %}
+
+{% block sidebar %}
+<span class="sidebar-section">Admin Panel</span>
+<a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+  <i class="bi bi-speedometer2"></i> Dashboard
+</a>
+<a class="nav-link" href="{{ url_for('admin.associations') }}">
+  <i class="bi bi-people"></i> Associations
+</a>
+<a class="nav-link active" href="{{ url_for('admin.new_event') }}">
+  <i class="bi bi-calendar-plus"></i> Create Event
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Create New Event</h1>
+  <p>Fill in the details — this event will be published <strong>immediately</strong>.</p>
+</div>
+
+<div class="card" style="max-width:700px">
+  <div class="card-body p-4">
+    <!-- Action points to admin.new_event -->
+    <form method="POST" action="{{ url_for('admin.new_event') }}">
+      <div class="row g-3">
+        
+        <!-- IMPORTANT: The Missing Association Dropdown -->
+        <div class="col-12">
+          <label class="form-label">Organizing Association <span class="text-danger">*</span></label>
+          <select name="association_id" class="form-select" required>
+            <option value="" disabled selected>— Select Association —</option>
+            {% for assoc in associations %}
+            <option value="{{ assoc.id }}">{{ assoc.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Event Title <span class="text-danger">*</span></label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. Annual Tech Hackathon 2026" required>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="4" placeholder="Describe the event..."></textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Location</label>
+          <input type="text" name="location" class="form-control" placeholder="e.g. Main Auditorium">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Category</label>
+          <select name="category" class="form-select">
+            <option value="Other">— Select Category —</option>
+            {% for cat in ['Academic', 'Cultural', 'Sports', 'Tech', 'Social', 'Career', 'Workshop', 'Other'] %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Start Date & Time <span class="text-danger">*</span></label>
+          <input type="datetime-local" name="start_datetime" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">End Date & Time <span class="text-danger">*</span></label>
+          <input type="datetime-local" name="end_datetime" class="form-control" required>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Max Participants</label>
+          <input type="number" name="max_participants" class="form-control" min="1" placeholder="Unlimited if blank">
+        </div>
+
+        <div class="col-12 pt-2">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-circle me-2"></i>Create & Publish Live
+          </button>
+          <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

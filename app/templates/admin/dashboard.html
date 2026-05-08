@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block sidebar %}
+<span class="sidebar-section">Admin Panel</span>
+<a class="nav-link active" href="{{ url_for('admin.dashboard') }}">
+  <i class="bi bi-speedometer2"></i> Dashboard
+</a>
+<a class="nav-link" href="{{ url_for('admin.associations') }}">
+  <i class="bi bi-people"></i> Associations
+</a>
+<a class="nav-link" href="{{ url_for('admin.users') }}">
+  <i class="bi bi-person-lines-fill"></i> Users
+</a>
+<span class="sidebar-section">Browse</span>
+<a class="nav-link" href="{{ url_for('events.browse') }}">
+  <i class="bi bi-grid"></i> All Events
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>Admin Dashboard</h1>
+        <p class="text-muted">System overview and management</p>
+    </div>
+    <div class="dashboard-actions">
+        <a href="{{ url_for('admin.new_event') }}" class="btn btn-primary">
+            <i class="bi bi-calendar-plus"></i> Create Event
+        </a>
+        <a href="{{ url_for('admin.create_association') }}" class="btn btn-secondary">
+            <i class="bi bi-plus-circle"></i> Add Association
+        </a>
+    </div>
+</div>
+
+<!-- Stats grid -->
+<div class="row g-3 mb-4">
+  {% set stat_items = [
+    ('Total Users',       stats.total_users,        'bi-people-fill',         '#4f8ef7', 'rgba(79,142,247,.15)'),
+    ('Total Events',      stats.total_events,       'bi-calendar3',           '#7c3aed', 'rgba(124,58,237,.15)'),
+    ('Active Events',     stats.upcoming_events,    'bi-calendar-check-fill', '#22c55e', 'rgba(34,197,94,.15)'),
+    ('Associations',      stats.total_associations, 'bi-building',            '#06b6d4', 'rgba(6,182,212,.15)'),
+    ('Registrations',     stats.total_registrations,'bi-ticket-perforated',  '#8b5cf6', 'rgba(139,92,246,.15)'),
+    ('Total Students',    stats.total_students,     'bi-mortarboard-fill',    '#10b981', 'rgba(16,185,129,.15)'),
+  ] %}
+  {% for label, value, icon, color, bg in stat_items %}
+  <div class="col-6 col-xl-3">
+    <div class="stat-card p-3 border rounded shadow-sm d-flex align-items-center bg-white">
+      <div class="stat-icon me-3 p-2 rounded" style="background:{{ bg }}; color:{{ color }}">
+        <i class="bi {{ icon }} fs-4"></i>
+      </div>
+      <div>
+        <div class="stat-value fw-bold fs-5">{{ value }}</div>
+        <div class="stat-label text-muted small">{{ label }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

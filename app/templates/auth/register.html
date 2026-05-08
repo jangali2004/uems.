@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card" style="max-width:520px">
+    <div class="auth-logo">Uni<span>Events</span></div>
+    <p class="text-center mb-4" style="color:var(--clr-muted)">Create your account</p>
+
+    <!-- Role selector tabs -->
+    <ul class="nav nav-pills mb-4 justify-content-center" id="roleTabs">
+      <li class="nav-item">
+        <button class="nav-link active" data-role="student" onclick="switchRole('student', this)">
+          <i class="bi bi-mortarboard me-1"></i> Student
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link ms-2" data-role="association_rep" onclick="switchRole('association_rep', this)">
+          <i class="bi bi-people me-1"></i> Association Rep
+        </button>
+      </li>
+    </ul>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="role" id="roleField" value="student">
+
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="full_name" class="form-control" placeholder="Jane Doe" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Username</label>
+          <input type="text" name="username" class="form-control" placeholder="janedoe" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" placeholder="jane@uni.edu" required>
+        </div>
+
+        <!-- Student-only fields -->
+        <div id="studentFields">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Student ID</label>
+              <input type="text" name="student_id" class="form-control" placeholder="S12345">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Year of Study</label>
+              <select name="year_of_study" class="form-select">
+                <option value="">— Select —</option>
+                {% for y in range(1, 6) %}
+                <option value="{{ y }}">Year {{ y }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Faculty</label>
+              <input type="text" name="faculty" class="form-control" placeholder="e.g. Engineering">
+            </div>
+          </div>
+        </div>
+
+        <!-- Rep-only fields -->
+        <div id="repFields" style="display:none">
+          <label class="form-label">Position / Role in Association</label>
+          <input type="text" name="position" class="form-control" placeholder="e.g. President">
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" placeholder="Min 6 chars" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2 mt-4">Create Account</button>
+    </form>
+
+    <p class="text-center mt-3 mb-0" style="color:var(--clr-muted)">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </p>
+  </div>
+</div>
+
+<script>
+function switchRole(role, btn) {
+  document.getElementById('roleField').value = role;
+  document.querySelectorAll('#roleTabs .nav-link').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('studentFields').style.display = role === 'student' ? '' : 'none';
+  document.getElementById('repFields').style.display = role === 'association_rep' ? '' : 'none';
+}
+</script>
+{% endblock %}

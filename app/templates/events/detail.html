@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block sidebar %}
+<span class="sidebar-section">Events</span>
+<a class="nav-link" href="{{ url_for('events.browse') }}"><i class="bi bi-arrow-left"></i> Back to Browse</a>
+{% if current_user.role == 'student' %}
+<a class="nav-link" href="{{ url_for('student.dashboard') }}"><i class="bi bi-speedometer2"></i> My Dashboard</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Event details -->
+  <div class="col-lg-8">
+    <div class="card">
+      <!-- Category bar -->
+      <div style="height:8px;border-radius:12px 12px 0 0;background:{% if event.category == 'Tech' %}var(--clr-accent){% elif event.category == 'Sports' %}var(--clr-success){% else %}var(--clr-accent2){% endif %}"></div>
+      <div class="card-body p-4">
+        <div class="event-card-category mb-2">{{ event.category or 'General' }}</div>
+        <h2 style="font-family:var(--font-display);font-size:1.8rem">{{ event.title }}</h2>
+        <p style="color:var(--clr-muted)" class="mb-4">
+          By <strong>{{ event.association.name if event.association else '—' }}</strong>
+        </p>
+
+        {% if event.description %}
+        <p>{{ event.description }}</p>
+        {% endif %}
+
+        <div class="row g-3 mt-2">
+          <div class="col-sm-6">
+            <div class="p-3" style="background:var(--clr-bg);border-radius:10px">
+              <div style="color:var(--clr-muted);font-size:.8rem;margin-bottom:.3rem">DATE & TIME</div>
+              <div><i class="bi bi-calendar3 me-2 text-primary"></i>{{ event.start_datetime.strftime('%A, %d %B %Y') }}</div>
+              <div><i class="bi bi-clock me-2 text-primary"></i>{{ event.start_datetime.strftime('%H:%M') }} — {{ event.end_datetime.strftime('%H:%M') }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3" style="background:var(--clr-bg);border-radius:10px">
+              <div style="color:var(--clr-muted);font-size:.8rem;margin-bottom:.3rem">LOCATION</div>
+              <div><i class="bi bi-geo-alt me-2 text-primary"></i>{{ event.location or 'To be announced' }}</div>
+            </div>
+          </div>
+          {% if event.registration_deadline %}
+          <div class="col-sm-6">
+            <div class="p-3" style="background:var(--clr-bg);border-radius:10px">
+              <div style="color:var(--clr-muted);font-size:.8rem;margin-bottom:.3rem">REGISTRATION DEADLINE</div>
+              <div><i class="bi bi-hourglass me-2 text-warning"></i>{{ event.registration_deadline.strftime('%d %b %Y, %H:%M') }}</div>
+            </div>
+          </div>
+          {% endif %}
+          <div class="col-sm-6">
+            <div class="p-3" style="background:var(--clr-bg);border-radius:10px">
+              <div style="color:var(--clr-muted);font-size:.8rem;margin-bottom:.3rem">CAPACITY</div>
+              <div>
+                <i class="bi bi-people me-2 text-primary"></i>
+                {{ event.registered_count }}
+                {% if event.max_participants %} / {{ event.max_participants }} spots{% else %} registered (unlimited){% endif %}
+              </div>
+              {% if event.max_participants %}
+              <div class="event-capacity-bar mt-2">
+                <div class="event-capacity-fill"
+                     style="width:{{ [100, (event.registered_count / event.max_participants * 100)|int]|min }}%"></div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Registration panel -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="mb-3">Registration</h5>
+
+        {% if current_user.role == 'student' %}
+          {% if is_registered %}
+            <div class="alert alert-success mb-3">
+              <i class="bi bi-check-circle-fill me-2"></i>You're registered!
+            </div>
+            <a href="{{ url_for('student.view_qr', reg_id=current_user.registrations.filter_by(event_id=event.id, status='confirmed').first().id) }}"
+               class="btn btn-outline-primary w-100 mb-2">
+              <i class="bi bi-qr-code me-2"></i>View My QR Code
+            </a>
+            {% if not event.has_ended %}
+            <form method="POST" action="{{ url_for('events.cancel_registration', event_id=event.id) }}">
+              <button class="btn btn-outline-danger w-100" onclick="return confirm('Cancel your registration?')">
+                Cancel Registration
+              </button>
+            </form>
+            {% else %}
+            <a href="{{ url_for('student.submit_feedback', event_id=event.id) }}"
+               class="btn btn-warning w-100">
+              <i class="bi bi-star me-2"></i>Leave Feedback
+            </a>
+            {% endif %}
+
+          {% elif is_waitlisted %}
+            <div class="alert alert-info mb-3">
+              <i class="bi bi-hourglass-split me-2"></i>
+              You're #{{ waitlist_position }} on the waitlist
+            </div>
+
+          {% elif event.is_registration_open %}
+            {% if event.is_full %}
+            <p class="small" style="color:var(--clr-muted)">Event is full — you'll be added to the waitlist.</p>
+            {% endif %}
+            <form method="POST" action="{{ url_for('events.register', event_id=event.id) }}">
+              <button class="btn btn-primary w-100">
+                {% if event.is_full %}
+                <i class="bi bi-list-ol me-2"></i>Join Waitlist
+                {% else %}
+                <i class="bi bi-calendar-check me-2"></i>Register Now
+                {% endif %}
+              </button>
+            </form>
+
+          {% else %}
+            <div class="alert alert-warning">
+              <i class="bi bi-lock me-2"></i>Registration is closed
+            </div>
+          {% endif %}
+
+        {% else %}
+          <p class="small" style="color:var(--clr-muted)">Only students can register for events.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Waitlist status -->
+    <div class="card mt-3">
+      <div class="card-body p-3 text-center">
+        <div class="row g-0">
+          <div class="col-6" style="border-right:1px solid var(--clr-border)">
+            <div style="font-family:var(--font-display);font-size:1.6rem">{{ event.registered_count }}</div>
+            <div style="color:var(--clr-muted);font-size:.78rem">Registered</div>
+          </div>
+          <div class="col-6">
+            <div style="font-family:var(--font-display);font-size:1.6rem">{{ event.waitlist.count() }}</div>
+            <div style="color:var(--clr-muted);font-size:.78rem">Waitlisted</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Approve Events{% endblock %}
+{% block sidebar %}
+<span class="sidebar-section">Admin Panel</span>
+<a class="nav-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a class="nav-link" href="{{ url_for('admin.associations') }}"><i class="bi bi-people"></i> Associations</a>
+<a class="nav-link active" href="{{ url_for('admin.events') }}"><i class="bi bi-calendar-check"></i> Approve Events</a>
+<a class="nav-link" href="{{ url_for('admin.users') }}"><i class="bi bi-person-lines-fill"></i> Users</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Pending Events</h1>
+  <p>Review and approve or reject event submissions</p>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Title</th><th>Association</th><th>Date</th><th>Capacity</th><th>Category</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for ev in events %}
+      <tr>
+        <td>
+          <div class="fw-500">{{ ev.title }}</div>
+          <small style="color:var(--clr-muted)">{{ (ev.description or '')[:60] }}…</small>
+        </td>
+        <td>{{ ev.association.name if ev.association else '—' }}</td>
+        <td><small>{{ ev.start_datetime.strftime('%d %b %Y %H:%M') }}</small></td>
+        <td>{{ ev.max_participants or '∞' }}</td>
+        <td>{{ ev.category or '—' }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('admin.approve_event', event_id=ev.id) }}" class="d-inline">
+            <button class="btn btn-sm btn-success">Approve</button>
+          </form>
+          <form method="POST" action="{{ url_for('admin.reject_event', event_id=ev.id) }}" class="d-inline ms-1">
+            <button class="btn btn-sm btn-danger">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="text-center py-4" style="color:var(--clr-muted)">No pending events</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

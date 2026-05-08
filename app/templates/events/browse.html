@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Browse Events{% endblock %}
+{% block sidebar %}
+<span class="sidebar-section">Explore</span>
+<a class="nav-link active" href="{{ url_for('events.browse') }}"><i class="bi bi-grid"></i> Browse Events</a>
+{% if current_user.role == 'student' %}
+<a class="nav-link" href="{{ url_for('student.dashboard') }}"><i class="bi bi-speedometer2"></i> My Dashboard</a>
+{% elif current_user.role == 'association_rep' %}
+<a class="nav-link" href="{{ url_for('association.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+{% elif current_user.role == 'admin' %}
+<a class="nav-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Browse Events</h1>
+  <p>Discover upcoming events from student associations</p>
+</div>
+
+<!-- Search & filter bar -->
+<form method="GET" class="mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label">Search</label>
+      <input type="text" name="search" class="form-control" placeholder="Search events…" value="{{ search }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Category</label>
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-search me-1"></i>Filter
+      </button>
+    </div>
+    {% if search or selected_category %}
+    <div class="col-md-2">
+      <a href="{{ url_for('events.browse') }}" class="btn btn-outline-secondary w-100">Clear</a>
+    </div>
+    {% endif %}
+  </div>
+</form>
+
+<!-- Event grid -->
+{% if events %}
+<div class="row g-4">
+  {% for ev in events %}
+  <div class="col-md-6 col-xl-4">
+    <a href="{{ url_for('events.detail', event_id=ev.id) }}" style="text-decoration:none">
+      <div class="event-card h-100">
+        <!-- Colour header strip based on category -->
+        <div style="height:6px;background:{% if ev.category == 'Tech' %}var(--clr-accent)
+          {% elif ev.category == 'Sports' %}var(--clr-success)
+          {% elif ev.category == 'Cultural' %}#e879f9
+          {% elif ev.category == 'Career' %}var(--clr-warning)
+          {% else %}var(--clr-accent2){% endif %}"></div>
+        <div class="event-card-body">
+          <div class="event-card-category">{{ ev.category or 'General' }}</div>
+          <div class="event-card-title">{{ ev.title }}</div>
+          <div class="event-card-meta mb-2">
+            <i class="bi bi-calendar3 me-1"></i>{{ ev.start_datetime.strftime('%d %b %Y, %H:%M') }}<br>
+            <i class="bi bi-geo-alt me-1"></i>{{ ev.location or 'TBA' }}<br>
+            <i class="bi bi-people me-1"></i>
+            {% if ev.max_participants %}
+              {{ ev.registered_count }} / {{ ev.max_participants }}
+              {% if ev.is_full %}<span style="color:var(--clr-danger)"> FULL</span>{% endif %}
+            {% else %}
+              {{ ev.registered_count }} registered
+            {% endif %}
+          </div>
+          {% if ev.max_participants %}
+          <div class="event-capacity-bar">
+            <div class="event-capacity-fill"
+                 style="width:{{ [100, (ev.registered_count / ev.max_participants * 100)|int]|min }}%"></div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="bi bi-calendar-x" style="font-size:3rem;color:var(--clr-muted)"></i>
+  <h4 class="mt-3">No events found</h4>
+  <p style="color:var(--clr-muted)">Try adjusting your search or check back later.</p>
+</div>
+{% endif %}
+{% endblock %}

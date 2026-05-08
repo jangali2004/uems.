@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}UniEvents{% endblock %} — University Events</title>
+
+
+    <meta charset="UTF-8">
+    <title>University Events</title>
+    <!-- Add this line -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+
+    <!-- Font Awesome for the plus icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    /* ======================================================
+       CSS Custom Properties — Design Tokens
+    ====================================================== */
+    :root {
+      --clr-bg:       #0d0f14;
+      --clr-surface:  #161a23;
+      --clr-card:     #1e2330;
+      --clr-border:   #2a2f3d;
+      --clr-accent:   #4f8ef7;
+      --clr-accent2:  #7c3aed;
+      --clr-success:  #22c55e;
+      --clr-warning:  #f59e0b;
+      --clr-danger:   #ef4444;
+      --clr-text:     #e2e8f0;
+      --clr-muted:    #64748b;
+      --font-display: 'Syne', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+      --radius:       12px;
+      --shadow:       0 4px 24px rgba(0,0,0,.4);
+    }
+
+    /* ---- Reset & Base ---- */
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--clr-bg);
+      color: var(--clr-text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-display);
+      color: #fff;
+    }
+    a { color: var(--clr-accent); text-decoration: none; }
+    a:hover { color: #80aaff; }
+
+    /* ---- Navbar ---- */
+    .navbar {
+      background: var(--clr-surface);
+      border-bottom: 1px solid var(--clr-border);
+      padding: .9rem 1.5rem;
+    }
+    .navbar-brand {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff !important;
+      letter-spacing: -0.5px;
+    }
+    .navbar-brand span { color: var(--clr-accent); }
+    .nav-link { color: var(--clr-muted) !important; font-weight: 500; transition: color .2s; }
+    .nav-link:hover, .nav-link.active { color: var(--clr-text) !important; }
+
+    /* Badge for notification count */
+    .notif-badge {
+      background: var(--clr-danger);
+      color: #fff;
+      border-radius: 999px;
+      font-size: .65rem;
+      padding: 1px 5px;
+      vertical-align: super;
+    }
+
+    /* ---- Sidebar layout ---- */
+    .sidebar {
+      width: 240px;
+      min-height: calc(100vh - 62px);
+      background: var(--clr-surface);
+      border-right: 1px solid var(--clr-border);
+      padding: 1.5rem 1rem;
+      flex-shrink: 0;
+    }
+    .sidebar .nav-link {
+      border-radius: 8px;
+      padding: .55rem .85rem;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active {
+      background: var(--clr-card);
+      color: var(--clr-text) !important;
+    }
+    .sidebar-section {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--clr-muted);
+      padding: 1rem .85rem .4rem;
+    }
+
+    /* ---- Main content ---- */
+    .main-content { flex: 1; padding: 2rem; overflow-x: hidden; }
+    .page-header { margin-bottom: 1.75rem; }
+    .page-header h1 { font-size: 1.8rem; margin-bottom: .3rem; }
+    .page-header p { color: var(--clr-muted); margin: 0; }
+
+    /* ---- Cards ---- */
+    .card {
+      background: var(--clr-card);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      background: transparent;
+      border-bottom: 1px solid var(--clr-border);
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+
+    /* ---- Stat cards ---- */
+    .stat-card {
+      background: var(--clr-card);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,.5); }
+    .stat-icon {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+    .stat-value { font-family: var(--font-display); font-size: 1.9rem; line-height: 1; color: var(--clr-gb) }
+    .stat-label { color: var(--clr-muted); font-size: .83rem; margin-top: 2px; }
+
+    /* ---- Buttons ---- */
+    .btn-primary {
+      background: var(--clr-accent);
+      border-color: var(--clr-accent);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #3d7ef0; border-color: #3d7ef0; }
+    .btn-success { background: var(--clr-success); border-color: var(--clr-success); font-weight: 600; }
+    .btn-warning { background: var(--clr-warning); border-color: var(--clr-warning); color: #000; font-weight: 600; }
+    .btn-danger { background: var(--clr-danger); border-color: var(--clr-danger); font-weight: 600; }
+    .btn-outline-primary { border-color: var(--clr-accent); color: var(--clr-accent); font-weight: 600; }
+    .btn-outline-primary:hover { background: var(--clr-accent); color: #fff; }
+
+    /* ---- Forms ---- */
+    .form-control, .form-select {
+      background: var(--clr-bg);
+      border: 1px solid var(--clr-border);
+      color: var(--clr-text);
+      border-radius: 8px;
+    }
+    .form-control:focus, .form-select:focus {
+      background: var(--clr-bg);
+      border-color: var(--clr-accent);
+      color: var(--clr-text);
+      box-shadow: 0 0 0 3px rgba(79,142,247,.2);
+    }
+    .form-label { color: var(--clr-muted); font-size: .875rem; font-weight: 500; margin-bottom: .4rem; }
+    .form-control::placeholder { color: #3a4155; }
+
+    /* ---- Tables ---- */
+    .table { color: var(--clr-text); }
+    .table th { color: var(--clr-muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; border-color: var(--clr-border); }
+    .table td { border-color: var(--clr-border); vertical-align: middle; }
+    .table-hover tbody tr:hover td { background: rgba(79,142,247,.06); }
+
+    /* ---- Badges ---- */
+    .badge-status {
+      padding: .3em .7em;
+      border-radius: 999px;
+      font-size: .75rem;
+      font-weight: 600;
+    }
+    .badge-pending  { background: rgba(245,158,11,.15); color: #f59e0b; }
+    .badge-approved { background: rgba(34,197,94,.15);  color: #22c55e; }
+    .badge-rejected { background: rgba(239,68,68,.15);  color: #ef4444; }
+    .badge-draft    { background: rgba(100,116,139,.15); color: #94a3b8; }
+
+    /* ---- Flash alerts ---- */
+    .alert {
+      border-radius: var(--radius);
+      border: none;
+      font-weight: 500;
+    }
+    .alert-success { background: rgba(34,197,94,.15);  color: #4ade80; }
+    .alert-danger  { background: rgba(239,68,68,.15);  color: #f87171; }
+    .alert-info    { background: rgba(79,142,247,.15); color: #7eb3ff; }
+    .alert-warning { background: rgba(245,158,11,.15); color: #fbbf24; }
+
+    /* ---- Event card ---- */
+    .event-card {
+      background: var(--clr-card);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .event-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+    .event-card-body { padding: 1.2rem; }
+    .event-card-category {
+      font-size: .7rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--clr-accent);
+    }
+    .event-card-title { font-family: var(--font-display); font-size: 1.05rem; color: #fff; margin: .3rem 0 .5rem; }
+    .event-card-meta { color: var(--clr-muted); font-size: .82rem; }
+    .event-capacity-bar {
+      height: 4px; background: var(--clr-border); border-radius: 2px; margin-top: .6rem;
+    }
+    .event-capacity-fill { height: 100%; background: var(--clr-accent); border-radius: 2px; }
+
+    /* ---- QR display ---- */
+    .qr-container {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1rem;
+      display: inline-block;
+    }
+
+    /* ---- Auth pages ---- */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 30% 20%, rgba(79,142,247,.15) 0%, transparent 60%),
+                  radial-gradient(ellipse at 70% 80%, rgba(124,58,237,.1) 0%, transparent 60%),
+                  var(--clr-bg);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    }
+    .auth-logo {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .auth-logo span { color: var(--clr-accent); }
+
+    /* ---- Scrollbar ---- */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--clr-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--clr-border); border-radius: 3px; }
+    /* Fix for detail readability and icon colors */
+    .event-card-body p, 
+    .event-card-body .location-text,
+    .event-card-body .text-muted {
+      color: #eddddd !important; /* Brighter grey/white */
+      font-weight: 500;
+    }
+
+    .event-card-body strong, 
+    .event-card-body b,
+    .event-card-body .label-text {
+      color: #f6ebeb !important; /* Pure white for labels */
+      letter-spacing: 0.5px;
+    }
+
+    .event-card-body i {
+      color: var(--clr-accent) !important; /* Bright blue icons */
+      margin-right: 5px;
+    }
+
+    
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{{ current_user.get_dashboard_url() }}">
+      Uni<span>Events</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('events.browse') }}">
+            <i class="bi bi-calendar-event me-1"></i>Browse Events
+          </a>
+        </li>
+      </ul>
+      <ul class="navbar-nav align-items-center gap-2">
+        <li class="nav-item">
+          <span class="nav-link text-muted">
+            <i class="bi bi-person-circle me-1"></i>
+            {{ current_user.full_name }}
+            <span class="badge bg-secondary ms-1" style="font-size:.65rem">{{ current_user.role }}</span>
+          </span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('auth.logout') }}">
+            <i class="bi bi-box-arrow-right"></i> Logout
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ APP SHELL ============ -->
+<div class="d-flex">
+
+  <!-- ---- Sidebar ---- -->
+  <nav class="sidebar d-none d-lg-flex flex-column">
+    {% block sidebar %}{% endblock %}
+  </nav>
+
+  <!-- ---- Main ---- -->
+  <main class="main-content">
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show mb-3" role="alert">
+          <i class="bi bi-{% if category == 'success' %}check-circle{% elif category == 'danger' %}x-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    
+  </main>
+</div>
+
+{% else %}
+<!-- Auth pages — no sidebar -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div style="position:fixed;top:1rem;right:1rem;z-index:9999;width:340px">
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+{% endif %}
+{% block content %}{% endblock %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

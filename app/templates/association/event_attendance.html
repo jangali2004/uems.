@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — Attendance{% endblock %}
+{% block sidebar %}
+<span class="sidebar-section">Association</span>
+<a class="nav-link" href="{{ url_for('association.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a class="nav-link" href="{{ url_for('association.create_event') }}"><i class="bi bi-calendar-plus"></i> Create Event</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ event.title }}</h1>
+  <p>{{ event.start_datetime.strftime('%d %B %Y, %H:%M') }} — {{ event.location or 'TBA' }}</p>
+</div>
+
+<div class="row g-4">
+  <!-- QR Check-In -->
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-header py-3 px-4"><i class="bi bi-qr-code-scan me-2"></i>QR Check-In</div>
+      <div class="card-body">
+        <p class="small" style="color:var(--clr-muted)">
+          Paste the QR data string from the student's ticket:
+        </p>
+        <form method="POST" action="{{ url_for('association.qr_checkin', event_id=event.id) }}">
+          <div class="mb-3">
+            <input type="text" name="qr_data" class="form-control"
+              placeholder="e.g. 42|15|8" required>
+            <small style="color:var(--clr-muted)">Format: registration_id|student_id|event_id</small>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-check-circle me-2"></i>Mark Attendance
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Feedback summary -->
+    <div class="card">
+      <div class="card-header py-3 px-4"><i class="bi bi-star me-2"></i>Feedback</div>
+      <div class="card-body">
+        <div class="text-center mb-3">
+          <div style="font-size:2.5rem;color:#f59e0b;font-family:var(--font-display)">{{ avg_rating }}</div>
+          <div style="color:var(--clr-muted);font-size:.85rem">Average rating ({{ feedback|length }} reviews)</div>
+        </div>
+        {% for fb in feedback[:5] %}
+        <div class="mb-2 p-2" style="background:var(--clr-bg);border-radius:8px">
+          <div style="color:#f59e0b">
+            {% for i in range(fb.rating) %}<i class="bi bi-star-fill"></i>{% endfor %}
+            {% for i in range(5 - fb.rating) %}<i class="bi bi-star" style="opacity:.3"></i>{% endfor %}
+          </div>
+          {% if fb.comment %}
+          <small style="color:var(--clr-muted)">{{ fb.comment[:100] }}</small>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="text-center small" style="color:var(--clr-muted)">No feedback yet</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Attendance list -->
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">
+        Attendance ({{ attendance|length }}/{{ registrations|length }})
+      </h5>
+      <a href="{{ url_for('association.export_registrations', event_id=event.id) }}"
+         class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-download me-1"></i>Export CSV
+      </a>
+    </div>
+    <div class="card">
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Registered</th><th>Checked In</th></tr>
+          </thead>
+          <tbody>
+          {% set attended_ids = attendance|map(attribute='student_id')|list %}
+          {% for reg in registrations %}
+          {% set s = reg.student %}
+          <tr>
+            <td class="fw-500">{{ s.full_name if s else '—' }}</td>
+            <td><small>{{ s.email if s else '—' }}</small></td>
+            <td><small>{{ reg.registered_at.strftime('%d %b %H:%M') }}</small></td>
+            <td>
+              {% if s and s.id in attended_ids %}
+              <span style="color:var(--clr-success)"><i class="bi bi-check-circle-fill me-1"></i>Present</span>
+              {% else %}
+              <span style="color:var(--clr-muted)"><i class="bi bi-circle me-1"></i>Absent</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-center py-4" style="color:var(--clr-muted)">No registrations</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

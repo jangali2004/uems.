@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block sidebar %}
+<a class="nav-link" href="{{ current_user.get_dashboard_url() }}"><i class="bi bi-arrow-left"></i> Dashboard</a>
+{% endblock %}
+{% block content %}
+<div class="page-header"><h1>My Profile</h1></div>
+<div class="card" style="max-width:500px">
+  <div class="card-body p-4">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <div style="width:60px;height:60px;border-radius:50%;background:var(--clr-accent);
+                  display:flex;align-items:center;justify-content:center;
+                  font-family:var(--font-display);font-size:1.4rem;color:#fff">
+        {{ user.full_name[0] }}
+      </div>
+      <div>
+        <h5 class="mb-0">{{ user.full_name }}</h5>
+        <small style="color:var(--clr-muted)">{{ user.role }}</small>
+      </div>
+    </div>
+    <table class="table mb-0" style="color:var(--clr-text)">
+      <tr><td style="color:var(--clr-muted);width:40%">Username</td><td>{{ user.username }}</td></tr>
+      <tr><td style="color:var(--clr-muted)">Email</td><td>{{ user.email }}</td></tr>
+      <tr><td style="color:var(--clr-muted)">Role</td><td>{{ user.role }}</td></tr>
+      <tr><td style="color:var(--clr-muted)">Member since</td><td>{{ user.created_at.strftime('%d %B %Y') }}</td></tr>
+      {% if user.role == 'student' %}
+      <tr><td style="color:var(--clr-muted)">Student ID</td><td>{{ user.student_id or '—' }}</td></tr>
+      <tr><td style="color:var(--clr-muted)">Faculty</td><td>{{ user.faculty or '—' }}</td></tr>
+      <tr><td style="color:var(--clr-muted)">Year</td><td>{{ user.year_of_study or '—' }}</td></tr>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}

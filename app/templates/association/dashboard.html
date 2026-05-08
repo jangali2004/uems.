@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Association Dashboard{% endblock %}
+{% block sidebar %}
+<span class="sidebar-section">Association</span>
+<a class="nav-link active" href="{{ url_for('association.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+<a class="nav-link" href="{{ url_for('association.submit_association') }}"><i class="bi bi-plus-circle"></i> New Association</a>
+<a class="nav-link" href="{{ url_for('association.create_event') }}"><i class="bi bi-calendar-plus"></i> Create Event</a>
+<span class="sidebar-section">Browse</span>
+<a class="nav-link" href="{{ url_for('events.browse') }}"><i class="bi bi-grid"></i> All Events</a>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Association Dashboard</h1>
+  <p>Manage your events and track performance</p>
+</div>
+
+{% if not current_user.association_id %}
+<div class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  You are not linked to any association.
+  <a href="{{ url_for('association.submit_association') }}" class="alert-link">Submit a new association</a>
+  or join an existing approved one below.
+</div>
+
+{% if all_assocs %}
+<div class="card mb-4">
+  <div class="card-header py-3 px-4">Join an Approved Association</div>
+  <div class="card-body">
+    <div class="row g-3">
+      {% for a in all_assocs %}
+      <div class="col-md-4">
+        <div class="card" style="border-color:var(--clr-border)">
+          <div class="card-body">
+            <h6 class="fw-700 mb-1">{{ a.name }}</h6>
+            <p class="small mb-3" style="color:var(--clr-muted)">{{ (a.description or '')[:80] }}</p>
+            <form method="POST" action="{{ url_for('association.join_association', assoc_id=a.id) }}">
+              <button class="btn btn-sm btn-outline-primary w-100">Join</button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% else %}
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(79,142,247,.15);color:var(--clr-accent)"><i class="bi bi-calendar3"></i></div>
+      <div><div class="stat-value">{{ stats.total_events }}</div><div class="stat-label">Total Events</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(34,197,94,.15);color:var(--clr-success)"><i class="bi bi-calendar-check"></i></div>
+      <div><div class="stat-value">{{ stats.approved_events }}</div><div class="stat-label">Approved</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(245,158,11,.15);color:var(--clr-warning)"><i class="bi bi-ticket-perforated"></i></div>
+      <div><div class="stat-value">{{ stats.total_registrations }}</div><div class="stat-label">Registrations</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(124,58,237,.15);color:#a78bfa"><i class="bi bi-person-check"></i></div>
+      <div><div class="stat-value">{{ stats.total_attendance }}</div><div class="stat-label">Attendance</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Events table -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0">My Events</h5>
+  <a href="{{ url_for('association.create_event') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i> Create Event
+  </a>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Title</th><th>Date</th><th>Status</th><th>Registered</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for ev in events %}
+      <tr>
+        <td class="fw-500">{{ ev.title }}</td>
+        <td><small>{{ ev.start_datetime.strftime('%d %b %Y %H:%M') }}</small></td>
+        <td><span class="badge-status badge-{{ ev.status }}">{{ ev.status }}</span></td>
+        <td>{{ ev.registered_count }}{% if ev.max_participants %} / {{ ev.max_participants }}{% endif %}</td>
+        <td>
+          <a href="{{ url_for('association.event_attendance', event_id=ev.id) }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-clipboard-data me-1"></i>Attendance
+          </a>
+          <a href="{{ url_for('association.export_registrations', event_id=ev.id) }}" class="btn btn-sm btn-outline-secondary ms-1">
+            <i class="bi bi-download"></i>
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-center py-4" style="color:var(--clr-muted)">No events yet. <a href="{{ url_for('association.create_event') }}">Create one!</a></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Feedback — {{ event.title }}{% endblock %}
+{% block sidebar %}
+<a class="nav-link" href="{{ url_for('student.dashboard') }}"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:560px;margin:2rem auto">
+  <div class="page-header">
+    <h1>Leave Feedback</h1>
+    <p>{{ event.title }}</p>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-4">
+      <form method="POST">
+        <div class="mb-4">
+          <label class="form-label">Your Rating</label>
+          <div class="d-flex gap-2">
+            {% for i in range(1, 6) %}
+            <label style="cursor:pointer">
+              <input type="radio" name="rating" value="{{ i }}" class="d-none rating-radio" required>
+              <i class="bi bi-star-fill" style="font-size:1.8rem;color:var(--clr-border);transition:color .15s"
+                 data-val="{{ i }}"></i>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label">Comments (optional)</label>
+          <textarea name="comment" class="form-control" rows="4"
+            placeholder="Share your experience…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-send me-2"></i>Submit Feedback
+        </button>
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary ms-2">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+const stars = document.querySelectorAll('.bi-star-fill');
+document.querySelectorAll('.rating-radio').forEach((radio, idx) => {
+  radio.addEventListener('change', () => {
+    stars.forEach((s, i) => {
+      s.style.color = i <= idx ? '#f59e0b' : 'var(--clr-border)';
+    });
+  });
+});
+stars.forEach((star, idx) => {
+  star.addEventListener('mouseenter', () => {
+    stars.forEach((s, i) => {
+      s.style.color = i <= idx ? '#f59e0b' : 'var(--clr-border)';
+    });
+  });
+  star.addEventListener('mouseleave', () => {
+    const checked = document.querySelector('.rating-radio:checked');
+    const checkedIdx = checked ? parseInt(checked.value) - 1 : -1;
+    stars.forEach((s, i) => {
+      s.style.color = i <= checkedIdx ? '#f59e0b' : 'var(--clr-border)';
+    });
+  });
+  star.addEventListener('click', () => {
+    document.querySelectorAll('.rating-radio')[idx].checked = true;
+    document.querySelectorAll('.rating-radio')[idx].dispatchEvent(new Event('change'));
+  });
+});
+</script>
+{% endblock %}
